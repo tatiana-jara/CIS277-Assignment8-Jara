@@ -1,0 +1,32 @@
+name: Student checks
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  student-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run dispatch demo and verify output
+        run: |
+          g++ -std=c++23 -Wall -Wextra -pedantic main.cpp RoomDispatch.cpp -o dispatch
+          ./dispatch > actual.txt
+          cat actual.txt
+          cat > expected.txt <<'EXPECTED'
+          10 | Library | 9
+          11 | Cafeteria | 7
+          52 | Media Center | 6
+          EXPECTED
+          diff -u expected.txt actual.txt
+
+      - name: Run student tests
+        run: |
+          g++ -std=c++23 -Wall -Wextra -pedantic -I. tests/student_tests.cpp RoomDispatch.cpp -o student_tests
+          ./student_tests
